@@ -1,0 +1,61 @@
+{% extends 'enable/base.html' %}
+
+{% block title %}Главная — Ансамбль «Enable»{% endblock %}
+
+{% block content %}
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">Инструментальный ансамбль «Enable»</h1>
+        <p class="lead" style="color: #bbb;">Живая музыка, которая трогает сердце</p>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6">
+            <div style="background-color: #1a1a1a; padding: 25px; border-radius: 8px; border: 1px solid #333;">
+                <h2>О нас</h2>
+                <p style="color: #ddd; font-size: 1.1rem; line-height: 1.6;">
+                    Мы — коллектив талантливых музыкантов, исполняющий произведения разных жанров: от классики до современной эстрады. Наш ансамбль существует уже более 5 лет и за это время выступил на десятках площадок.
+                </p>
+                <a href="{% url 'enable:member_list' %}" class="btn btn-gold mt-2">Смотреть музыкантов</a>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <img src="https://images.unsplash.com/photo-1511192336575-5a79af67a629?w=800" alt="Ансамбль" class="img-fluid rounded shadow">
+        </div>
+    </div>
+
+    <h2 class="mb-4">Наши музыканты</h2>
+    <div class="row">
+        {% for member in members %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if member.photo %}
+                        <img src="{{ member.photo }}" class="card-img-top" style="height: 200px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ member.name }}</h5>
+                        <p style="color: #bbb; font-size: 1rem;">{{ member.role }}</p>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>Пока нет музыкантов.</p>
+        {% endfor %}
+    </div>
+
+    <h2 class="mb-4 mt-5">Ближайшие концерты</h2>
+    <div class="row">
+        {% for concert in concerts %}
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>{{ concert.title }}</h5>
+                        <p style="color: #bbb; font-size: 0.9rem; margin-bottom: 4px;">{{ concert.date|date:"d.m.Y H:i" }}</p>
+                        <p style="color: #ddd; margin-bottom: 1px;">{{ concert.venue }}, {{ concert.city }}</p>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>Концертов пока нет.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

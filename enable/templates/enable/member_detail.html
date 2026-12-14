@@ -1,0 +1,99 @@
+{% extends 'enable/base.html' %}
+
+{% block title %}{{ member.name }} — Ансамбль «Enable»{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row align-items-center">
+                        {% if member.photo %}
+                            <img src="{{ member.photo }}" class="rounded-circle me-md-4 mb-3 mb-md-0 shadow"
+                                 style="width: 150px; height: 150px; object-fit: cover; border: 3px solid #d4af37; flex-shrink: 0;">
+                        {% endif %}
+                        <div class="flex-grow-1 text-center text-md-start">
+                            <h1>{{ member.name }}</h1>
+                            <p class="text-muted">{{ member.role }}</p>
+                            <div class="mb-3">
+                                {% for tag in member.tags.all %}
+                                    <a href="{% url 'enable:member_list_by_tag' tag.name %}" class="badge-tag">#{{ tag.name }}</a>
+                                {% endfor %}
+                            </div>
+                            <button id="like-btn" class="btn btn-gold" data-id="{{ member.id }}">
+                                <i class="fas fa-heart me-1"></i> <span id="like-count">{{ member.likes }}</span>
+                            </button>
+                            {% if member.social_url %}
+    <a href="{{ member.social_url }}" target="_blank" class="btn btn-danger ms-2">
+        <i class="fab fa-twitch me-1"></i> Смотреть на Twitch
+    </a>
+{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h4>О музыканте</h4>
+                    <hr>
+                    <p>{{ member.bio|linebreaks }}</p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h4>Отзывы ({{ comments.count }})</h4>
+                    {% for comment in comments %}
+                        <div class="mb-3 p-3" style="background: #222; border-left: 3px solid #d4af37;">
+                            <strong>{{ comment.name }}</strong>
+                            <small class="text-muted">{{ comment.created|date:"d.m.Y H:i" }}</small>
+                            <p class="mb-0 mt-1">{{ comment.body }}</p>
+                        </div>
+                    {% empty %}
+                        <p class="text-muted">Отзывов пока нет. Будьте первым!</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card mb-5">
+                <div class="card-body p-4">
+                    <h4>Оставить отзыв</h4>
+                    {% if new_comment %}
+                        <div class="alert alert-success">Ваш отзыв успешно добавлен!</div>
+                    {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ comment_form.as_p }}
+                            <button type="submit" class="btn btn-gold">Отправить</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const likeBtn = document.getElementById('like-btn');
+        const likeCount = document.getElementById('like-count');
+        if (!likeBtn) return;
+        const id = likeBtn.getAttribute('data-id');
+
+        likeBtn.addEventListener('click', function() {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            fetch(`/${id}/like/`, {
+                method: 'POST',
+                headers: {'X-CSRFToken': csrfToken, 'Content-Type': 'application/json'}
+            })
+            .then(r => r.json())
+            .then(data => {
+                likeCount.textContent = data.likes;
+                likeBtn.classList.add('btn-danger');
+            });
+        });
+    });
+</script>
+{% endblock %}

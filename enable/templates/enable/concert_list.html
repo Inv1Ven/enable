@@ -1,0 +1,69 @@
+{% extends 'enable/base.html' %}
+
+{% block title %}Концерты — Ансамбль «Enable»{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Расписание концертов</h1>
+
+    <table class="table table-dark table-striped table-bordered">
+        <thead>
+            <tr>
+                <th>Дата</th>
+                <th>Название</th>
+                <th>Площадка</th>
+                <th>Город</th>
+                <th>Билеты</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in concerts %}
+                <tr>
+                    <td>{{ c.date|date:"d.m.Y H:i" }}</td>
+                    <td>{{ c.title }}</td>
+                    <td>{{ c.venue }}</td>
+                    <td>{{ c.city }}</td>
+                    <td>
+                        {% if c.ticket_url %}
+                            <a href="{{ c.ticket_url }}" target="_blank" class="btn btn-sm btn-gold">Купить</a>
+                        {% else %}
+                            <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="text-center">Концертов пока нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <hr class="my-5">
+
+    <h2 class="mb-4">Отзывы зрителей</h2>
+
+    <div class="row">
+        <div class="col-md-7">
+            {% for comment in comments %}
+                <div class="mb-3 p-3" style="background: #1a1a1a; border-left: 3px solid #d4af37;">
+                    <strong>{{ comment.name }}</strong>
+                    <small class="text-muted">{{ comment.created|date:"d.m.Y H:i" }}</small>
+                    <p class="mb-0 mt-1">{{ comment.body }}</p>
+                </div>
+            {% empty %}
+                <p class="text-muted">Отзывов пока нет. Будьте первым!</p>
+            {% endfor %}
+        </div>
+
+        <div class="col-md-5">
+            <div class="card">
+                <div class="card-body">
+                    <h4>Оставить отзыв</h4>
+                    <form method="post" action="{% url 'enable:concert_list' %}">
+                        {% csrf_token %}
+                        {{ comment_form.as_p }}
+                        <button type="submit" class="btn btn-gold">Отправить</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

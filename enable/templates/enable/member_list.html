@@ -1,0 +1,45 @@
+{% extends 'enable/base.html' %}
+
+{% block title %}Музыканты — Ансамбль «Enable»{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Наши музыканты</h1>
+
+    {% if tag %}
+        <div class="mb-4">
+            <h3>Музыканты с тегом «{{ tag.name }}»</h3>
+            <a href="{% url 'enable:member_list' %}" class="btn btn-outline-light btn-sm">Показать всех</a>
+        </div>
+    {% endif %}
+
+    <div class="row">
+        {% for member in members %}
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    {% if member.photo %}
+                        <img src="{{ member.photo }}" class="card-img-top" style="height: 220px; object-fit: cover;">
+                    {% else %}
+                        <div class="bg-secondary text-white text-center py-5" style="height: 220px;">Нет фото</div>
+                    {% endif %}
+                    <div class="card-body">
+                        <h5 class="card-title">{{ member.name }}</h5>
+                        <p style="color: #bbb; font-size: 1rem;">{{ member.role }}</p>
+                        <p style="color: #ccc; font-size: 0.95rem; line-height: 1.5;">
+                            {{ member.bio|truncatewords:15 }}
+                        </p>
+                        <div>
+                            {% for tag in member.tags.all %}
+                                <a href="{% url 'enable:member_list_by_tag' tag.name %}" class="badge-tag">#{{ tag.name }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a href="{{ member.get_absolute_url }}" class="btn btn-gold w-100">Подробнее</a>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <p>Пока нет музыкантов.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
